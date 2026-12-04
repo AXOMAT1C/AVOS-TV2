@@ -1,17 +1,21 @@
-# AVOS TV (Samsung Tizen Web App)
+# AVOS TV 2 (Samsung Tizen Web App)
 
-Standalone Samsung Tizen 4K UHD TV App (\vos-tv.wgt\) and local Node.js preview/hub server (\serve-avos-tv.mjs\).
+Standalone Samsung Tizen 4K UHD TV App (`dist/avos-tv-2.wgt`, Package `avosTV0002`) and local Node.js preview/hub server (`serve-avos-tv.mjs`).
 
-- Completely isolated from the main AVOS repository and local media catalog.
-- Local-only defaults (\127.0.0.1:8095\, zero hardcoded LAN IPs or secrets).
+- Eigenstaendiges paralleles Repository — klar getrennt von `AVOS`, dem aelteren `AVOS-TV` und dem rein lokalen `AVOS OmniCatalog`.
+- Keine fremden/hartcodierten LAN-IPs, keine Datenbanken, keine Geheimnisse (Standard: `127.0.0.1:8095`).
 
-## Quick Start (Local Preview)
+## Lokal starten
 
-\\\powershell
+```powershell
 node serve-avos-tv.mjs
-# Open http://127.0.0.1:8095/ (TV UI) or http://127.0.0.1:8095/remote (Remote)
-\\\
+# TV-Oberflaeche: http://127.0.0.1:8095/
+# Fernbedienung: http://127.0.0.1:8095/remote
+```
 
-## Package
+## GitHub verbinden
 
-The ready-to-install Tizen widget is located at \dist/avos-tv.wgt\.
+```powershell
+git remote add origin https://github.com/AXOMAT1C/AVOS-TV-2.git
+git push -u origin main
+```
