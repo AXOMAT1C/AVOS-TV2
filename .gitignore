@@ -1,0 +1,12 @@
+# Local databases & runtime state
+*.db
+*.db-wal
+*.db-shm
+backups/
+roms/
+favorites.json
+wallpaper-config.json
+retro-config.json
+node_modules/
+.env
+.env.*

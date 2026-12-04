@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AVOS TV — PC-Fernbedienung &amp; YouTube-Cast</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --panel: #101012;
+      --panel-hover: #17191F;
+      --border: #45464B;
+      --soft: #26272C;
+      --text: #F5F7FA;
+      --muted: #9EA3AD;
+      --cyan: #00D6EF;
+      --grad: linear-gradient(90deg, #00D6EF 0%, #159DFF 35%, #827FF2 70%, #BD40E9 100%);
+      --ok: #4ADE80;
+      --warn: #FACC15;
+      --err: #FB7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 28px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "AVOS Sans", "Segoe UI", Arial, sans-serif;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+    .pill { font-family: Consolas, monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
+    .pill.ok { color: var(--ok); border-color: #225435; background: #0E2216; }
+    .pill.warn { color: var(--warn); border-color: #57451A; background: #221B0D; }
+    .rule { height: 2px; background: var(--grad); opacity: 0.8; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--soft); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .card h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .input-row { display: flex; gap: 10px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #08080A;
+      color: var(--text);
+      font-size: 15px;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--cyan); }
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .mode-btn {
+      background: #14151A;
+      color: var(--muted);
+      border: 1px solid var(--soft);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active { color: var(--text); border-color: var(--cyan); background: #102433; }
+    .mode-hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    button {
+      background: #18191E;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover { background: #22252E; border-color: #6B6D75; }
+    button.primary { border-color: var(--cyan); background: #12283A; }
+    button.primary:hover { background: #18364E; }
+    button.danger { border-color: #7A293B; background: #271017; color: #FDA4AF; }
+    .btn-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .yt-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    @media (max-width: 720px) { .yt-results { grid-template-columns: 1fr; } }
+    .yt-card {
+      background: #0B0C0F;
+      border: 1px solid var(--soft);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-align: left;
+    }
+    .yt-card:hover { border-color: var(--cyan); background: #13161E; }
+    .yt-thumb-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #050506; margin-bottom: 8px; }
+    .yt-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-dur { position: absolute; right: 6px; bottom: 6px; background: rgba(5,5,6,.88); color: #F5F7FA; font-family: Consolas, monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; }
+    .yt-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; max-height: 35px; overflow: hidden; margin-bottom: 4px; }
+    .yt-chan { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-toast {
+      background: #08080A;
+      border: 1px solid var(--soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #D9E2EC;
+      white-space: pre-wrap;
+      min-height: 54px;
+    }
+    .recent-list { display: flex; flex-direction: column; gap: 7px; }
+    .recent-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #0A0B0E; border: 1px solid var(--soft); border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    }
+    .recent-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .links a { color: var(--cyan); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .vol-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    input[type="range"] { flex: 1; accent-color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>AVOS TV · PC-Fernbedienung &amp; YouTube</h1>
+      <span class="pill ok">v2.3.0 PiP + SQLite</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span id="pill-tv" class="pill">Samsung TV: Prüfe…</span>
+      <span id="pill-avos" class="pill">AVOS TV: Prüfe…</span>
+    </div>
+  </header>
+  <div class="rule"></div>
+
+  <div class="grid">
+    <!-- LEFT: YOUTUBE SEARCH & INSTANT SEND -->
+    <div>
+      <div class="card">
+        <h2>YouTube vom PC direkt auf dem Samsung TV abspielen</h2>
+        <div class="input-row">
+          <input id="yt-input" type="text" placeholder="YouTube-Link einfügen (youtube.com / youtu.be) ODER Suchbegriff eingeben…">
+          <button class="primary" onclick="handleInputAction()">▶ Senden / Suchen</button>
+          <button onclick="addInputToQueue()">+ Queue</button>
+        </div>
+
+        <div class="mode-bar">
+          <button class="mode-btn active" data-mode="tizentube" onclick="setMode('tizentube')">▶ TizenTube (Natives Konto · Werbefrei)</button>
+          <button class="mode-btn" data-mode="avos" onclick="setMode('avos')">■ AVOS Vollbild</button>
+          <button class="mode-btn" data-mode="pip" onclick="setMode('pip')">⧉ Bild-in-Bild (PiP)</button>
+          <button class="mode-btn" data-mode="dlna" onclick="setMode('dlna')">📡 DLNA (Ohne AVOS)</button>
+        </div>
+        <div id="mode-hint" class="mode-hint">
+          Empfohlen: Öffnet das Video direkt in <b>TizenTube / YouTube TV</b> auf dem Fernseher – dein angemeldetes Google-/YouTube-Konto (Abos, Verlauf, Playlists) wird nativ erkannt und Videos laufen werbefrei.
+        </div>
+        <div class="mode-hint" style="margin-top:8px;">
+          <b>1-Klick-Browser-Button:</b> Ziehe dieses Lesezeichen in deine Browserleiste →
+          <a id="bookmarklet-link" href="javascript:(function(){fetch('http://127.0.0.1:8095/api/tv/play-youtube',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:location.href,title:document.title,mode:'tizentube'})}).then(function(r){return r.json()}).then(function(j){alert(j.note||'An AVOS TV gesendet!')}).catch(function(e){alert('AVOS PC-Hub nicht erreichbar: '+e.message)})})();" style="display:inline-block;padding:3px 10px;border-radius:8px;background:#12283A;border:1px solid #00D6EF;color:#F5F7FA;text-decoration:none;font-weight:600;">📺 Auf AVOS TV senden</a>
+        </div>
+
+        <div class="btn-wrap" style="margin-top:12px;">
+          <button onclick="searchYouTube('4k hdr nature documentary')">4K Natur</button>
+          <button onclick="searchYouTube('lofi hip hop live')">Lofi Live</button>
+          <button onclick="searchYouTube('tagesschau aktuell')">Tagesschau</button>
+          <button onclick="searchYouTube('telewizja republika na zywo')">TV Republika</button>
+        </div>
+
+        <div id="yt-results" class="yt-results"></div>
+      </div>
+
+      <div class="card">
+        <h2>Wallpaper Engine · Eigenen Ordner &amp; Diashow-Intervall festlegen</h2>
+        <div class="input-row">
+          <input id="wp-folder" type="text" placeholder="Pfad zu deinem Ordner, z. B. C:\Users\lokik\Pictures\Wallpaper (leer = Standard)">
+          <button class="primary" onclick="saveWallpaperFolder()">Speichern</button>
+        </div>
+        <div class="vol-row">
+          <span style="font-size:13px;color:var(--muted);">Intervall (Sek.):</span>
+          <input id="wp-interval" type="range" min="4" max="60" value="10" oninput="document.getElementById('wp-int-val').textContent=this.value+'s'">
+          <span id="wp-int-val" style="font-family:Consolas,monospace;width:38px;">10s</span>
+          <button onclick="sendCmd('wallpaper', { query:'photos' })">▶ Diashow starten</button>
+          <button onclick="sendCmd('wallpaper', { query:'video' })">▶ Video-Loop</button>
+        </div>
+        <div id="wp-folder-info" class="mode-hint">Lade aktuelle Ordner-Konfiguration…</div>
+      </div>
+
+      <div class="card">
+        <h2>Retro Gaming Emulatoren · Eigener ROM-Ordner (NES, SNES, GB/GBA, Mega Drive, N64, PS1, Atari)</h2>
+        <div class="input-row">
+          <input id="retro-folder" type="text" placeholder="Pfad zu deinem ROM-Ordner, z. B. D:\ROMs (leer = AVOS\apps\avos-tv\roms)">
+          <button class="primary" onclick="saveRetroFolder()">Speichern</button>
+        </div>
+        <div class="btn-wrap" style="margin-top:10px;">
+          <button class="primary" onclick="sendCmd('retro')">🎮 Retro Hub am TV öffnen</button>
+          <button onclick="sendCmd('arcade', { query:'tetris' })">🧱 AVOS Tetris</button>
+          <button onclick="sendCmd('arcade', { query:'snake' })">🐍 AVOS Snake</button>
+          <button onclick="sendCmd('arcade', { query:'breakout' })">🏓 AVOS Breakout</button>
+        </div>
+        <div id="retro-folder-info" class="mode-hint">Lade Retro-Bibliothek…</div>
+        <div id="retro-rom-list" class="recent-list" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📰 Chronologische RSS-Feeds (Werbefrei · SQLite) &amp; Backup</h2>
+        <div class="input-row" style="margin-bottom:8px;">
+          <input id="rss-name" type="text" placeholder="Feed-Name (z. B. Golem)">
+          <select id="rss-cat" style="background:#08080A;color:#F5F7FA;border:1px solid var(--border);border-radius:10px;padding:0 10px;">
+            <option value="DE">DE</option>
+            <option value="PL">PL</option>
+            <option value="Tech">Tech</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div class="input-row" style="margin-bottom:10px;">
+          <input id="rss-url" type="text" placeholder="https://… RSS- oder Atom-Feed URL">
+          <button class="primary" onclick="addRssFeed()">+ Feed</button>
+          <button onclick="saveBackup()">💾 Backup</button>
+        </div>
+        <div id="db-info" class="mode-hint" style="margin-bottom:8px;">Lade SQLite-Datenbankstatus…</div>
+        <div id="rss-feed-list" class="recent-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Live-Rückmeldung</h2>
+        <div id="log" class="status-toast">Bereit. Füge einen YouTube-Link ein oder suche nach einem Video – ein Klick spielt es sofort auf deinem Samsung TV (127.0.0.1) ab.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE TV REMOTE & RECENT PLAYS -->
+    <div>
+      <div class="card">
+        <h2>Schnellsteuerung · Samsung TV &amp; AVOS TV</h2>
+        <div class="btn-wrap">
+          <button class="danger" onclick="sendCmd('stop')">⏹ Wiedergabe stoppen</button>
+          <button class="primary" onclick="sendCmd('pip-toggle')">⧉ PiP ↔ Vollbild</button>
+          <button onclick="sendCmd('pip-corner')">↘ PiP Ecke wechseln</button>
+          <button class="primary" onclick="sendCmd('tizentube-home')">▶ TizenTube Startseite</button>
+          <button onclick="sendCmd('republika')">📺 TV Republika LIVE</button>
+          <button onclick="sendCmd('radio', { stream:'https://rs9-krk2.rmfstream.pl/rmf_fm', name:'RMF FM (Polen)' })">📻 RMF FM</button>
+          <button onclick="sendCmd('radio', { stream:'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3', name:'Deutschlandfunk' })">📻 DLF</button>
+          <button onclick="sendCmd('night')">☾ Nachtmodus</button>
+          <button onclick="sendCmd('ambient')">🕒 Ambient</button>
+          <button onclick="sendCmd('osint')">🛰 4K OSINT Board</button>
+          <button onclick="sendCmd('wallpaper', { query:'aurora' })">🌌 Wallpaper Engine</button>
+          <button onclick="sendCmd('wallpaper', { query:'photos' })">🖼 4K Foto-Wallpaper</button>
+          <button onclick="sendCmd('wallpaper', { query:'matrix' })">💚 Matrix</button>
+          <button onclick="sendCmd('wallpaper', { query:'starfield' })">✨ Starfield</button>
+          <button onclick="sendCmd('wallpaper', { query:'video' })">🎬 Video-Wallpaper</button>
+          <button onclick="sendCmd('silent-update')">↻ Silent Update</button>
+        </div>
+
+        <h2 style="margin-top:18px;">Reiter auf dem TV wechseln</h2>
+        <div class="btn-wrap">
+          <button onclick="sendCmd('tab', { tab:'overview' })">Überblick</button>
+          <button onclick="sendCmd('tab', { tab:'youtube' })">YouTube</button>
+          <button onclick="sendCmd('tab', { tab:'media' })">TV &amp; Radio</button>
+          <button onclick="sendCmd('tab', { tab:'plkino' })">Polskie Kino</button>
+          <button onclick="sendCmd('tab', { tab:'pcnews' })">PC &amp; News</button>
+          <button onclick="sendCmd('tab', { tab:'apis' })">APIs &amp; WS</button>
+          <button onclick="sendCmd('tab', { tab:'system' })">System</button>
+        </div>
+
+        <h2 style="margin-top:18px;">Sleep-Timer (Schlummer-Modus am TV)</h2>
+        <div class="btn-wrap">
+          <button onclick="sendCmd('sleep-timer', { minutes:0 })">Timer Aus</button>
+          <button onclick="sendCmd('sleep-timer', { minutes:15 })">15 Min</button>
+          <button onclick="sendCmd('sleep-timer', { minutes:30 })">30 Min</button>
+          <button onclick="sendCmd('sleep-timer', { minutes:60 })">60 Min</button>
+          <button onclick="sendCmd('sleep-timer', { minutes:90 })">90 Min</button>
+        </div>
+
+        <h2 style="margin-top:18px;">TV-Lautstärke &amp; Hardware (DLNA / WoL)</h2>
+        <div class="vol-row">
+          <span style="font-size:13px;color:var(--muted);">🔊</span>
+          <input id="vol-slider" type="range" min="0" max="60" value="18" oninput="document.getElementById('vol-val').textContent=this.value">
+          <span id="vol-val" style="font-family:Consolas,monospace;width:28px;">18</span>
+          <button onclick="setVolume()">Setzen</button>
+        </div>
+        <div class="btn-wrap" style="margin-top:10px;">
+          <button onclick="dlnaCmd('wake')">⚡ TV wecken (WoL)</button>
+          <button onclick="dlnaCmd('pause')">⏸ DLNA Pause</button>
+          <button onclick="dlnaCmd('stop')">⏹ DLNA Stopp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>YouTube-Warteschlange (Queue)</h2>
+        <div class="btn-wrap" style="margin-bottom:10px;">
+          <button class="primary" onclick="playNextQueue()">▶ Nächstes Video am TV</button>
+          <button onclick="clearQueue()">Leeren</button>
+        </div>
+        <div id="queue-list" class="recent-list">
+          <div style="font-size:13px;color:var(--muted);">Warteschlange ist leer.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>★ Synchronisierte Favoriten (PC ↔ TV live)</h2>
+        <div class="input-row" style="margin-bottom:8px;">
+          <input id="fav-title" type="text" placeholder="Name (z. B. Polskie Radio)">
+          <select id="fav-type" style="background:#08080A;color:#F5F7FA;border:1px solid var(--border);border-radius:10px;padding:0 10px;">
+            <option value="tizentube">YouTube/TizenTube</option>
+            <option value="radio">Webradio Stream</option>
+            <option value="embed">Vollbild Embed</option>
+            <option value="url">Webseite</option>
+          </select>
+        </div>
+        <div class="input-row" style="margin-bottom:10px;">
+          <input id="fav-target" type="text" placeholder="YouTube-Link, Stream-URL oder Webseite">
+          <button class="primary" onclick="addFavorite()">+ Speichern</button>
+        </div>
+        <div id="fav-list" class="recent-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎬 PC-Medien-Player · Lokale Videos &amp; Musik direkt auf TV streamen</h2>
+        <div id="pc-media-list" class="recent-list">
+          <div style="font-size:13px;color:var(--muted);">Scanne lokale PC-Videos &amp; Musik…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Zuletzt an den TV gesendet</h2>
+        <div id="recent-list" class="recent-list">
+          <div style="font-size:13px;color:var(--muted);">Noch keine Videos in dieser Sitzung gesendet.</div>
+        </div>
+        <div class="links">
+          <a href="/download/avos-tv-remote.apk" style="color:#4ADE80;font-weight:700;">📱 Android APK herunterladen (AVOS-TV-Remote-v2.1.0.apk · WLAN + IR-Blaster)</a>
+          <a href="/dlna.html">Lokale Dateien &amp; DLNA Hub</a>
+          <a href="/">AVOS TV Vorschau</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = localStorage.getItem("avos_pc_remote_mode") || "tizentube";
+    const MODE_HINTS = {
+      tizentube: "Empfohlen: Öffnet das Video direkt in <b>TizenTube / YouTube TV</b> auf dem Fernseher – dein angemeldetes Google-/YouTube-Konto (Abos, Verlauf, Playlists) wird nativ erkannt und Videos laufen werbefrei.",
+      avos: "Spielt das Video sofort im AVOS-Vollbild-Player auf dem Fernseher ab (nutzt reguläres youtube.com mit nativen Session-Cookies; Zurück-Taste kehrt direkt zu AVOS zurück).",
+      dlna: "Streamt das Video per <b>DLNA DirectStream</b> direkt an den Samsung TV (127.0.0.1) – funktioniert auch, wenn AVOS TV gerade nicht geöffnet ist."
+    };
+
+    function setLog(txt) {
+      document.getElementById("log").textContent = txt;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      localStorage.setItem("avos_pc_remote_mode", mode);
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+      document.getElementById("mode-hint").innerHTML = MODE_HINTS[mode] || "";
+    }
+
+    function looksLikeUrl(str) {
+      return /^https?:\/\//i.test(str) || /youtu\.be|youtube\.com/i.test(str) || /^[a-zA-Z0-9_-]{11}$/.test(str);
+    }
+
+    function handleInputAction() {
+      const val = document.getElementById("yt-input").value.trim();
+      if (!val) return;
+      if (looksLikeUrl(val)) {
+        playYouTubeOnTv({ url: val, title: "YouTube Link vom PC" });
+      } else {
+        searchYouTube(val);
+      }
+    }
+
+    async function searchYouTube(query) {
+      document.getElementById("yt-input").value = query;
+      setLog(`Suche auf YouTube nach „${query}“ …`);
+      const box = document.getElementById("yt-results");
+      box.innerHTML = "";
+      try {
+        const r = await fetch("/api/youtube/search?q=" + encodeURIComponent(query));
+        const j = await r.json();
+        const vids = (j.videos || []).slice(0, 6);
+        setLog(`${vids.length} Videos gefunden. Klicke auf ein Video, um es sofort im Modus „${currentMode}“ am Samsung TV zu starten.`);
+        vids.forEach((v) => {
+          const btn = document.createElement("button");
+          btn.className = "yt-card";
+          btn.innerHTML =
+            `<div class="yt-thumb-wrap"><img class="yt-thumb" src="${v.thumb}" alt="">${v.duration ? `<span class="yt-dur">${v.duration}</span>` : ""}</div>` +
+            `<div class="yt-title">${v.title}</div>` +
+            `<div class="yt-chan">${v.channel || "YouTube"}</div>`;
+          btn.onclick = () => playYouTubeOnTv({ videoId: v.id, url: v.watchUrl, title: v.title });
+          box.appendChild(btn);
+        });
+      } catch (e) {
+        setLog("Fehler bei der YouTube-Suche: " + e.message);
+      }
+    }
+
+    async function playYouTubeOnTv(item) {
+      setLog(`Sende „${item.title}“ an Samsung TV (Modus: ${currentMode}) …`);
+      try {
+        const r = await fetch("/api/tv/play-youtube", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            videoId: item.videoId || "",
+            url: item.url || "",
+            title: item.title || "",
+            mode: currentMode,
+            fallbackDlna: currentMode !== "dlna" ? false : true
+          })
+        });
+        const j = await r.json();
+        setLog(j.note || JSON.stringify(j, null, 2));
+        refreshStatus();
+      } catch (e) {
+        setLog("Fehler beim Senden: " + e.message);
+      }
+    }
+
+    async function sendCmd(cmd, extra) {
+      setLog(`Sende Steuerbefehl „${cmd}“ an AVOS TV …`);
+      try {
+        const r = await fetch("/api/tv/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cmd, ...(extra || {}) })
+        });
+        const j = await r.json();
+        setLog(j.ok ? `Befehl „${cmd}“ sofort ausgeführt (${j.delivered} TV verbunden).` : `Kein AVOS TV über SSE verbunden – öffne AVOS TV am Fernseher.`);
+      } catch (e) {
+        setLog("Fehler: " + e.message);
+      }
+    }
+
+    async function dlnaCmd(cmd, extra) {
+      setLog(`Sende DLNA-Befehl „${cmd}“ an 127.0.0.1 …`);
+      try {
+        const r = await fetch("/api/dlna/" + cmd, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(extra || {})
+        });
+        const j = await r.json();
+        setLog(j.stdout || j.stderr || JSON.stringify(j, null, 2));
+      } catch (e) {
+        setLog("DLNA-Fehler: " + e.message);
+      }
+    }
+
+    function setVolume() {
+      const vol = parseInt(document.getElementById("vol-slider").value, 10);
+      dlnaCmd("volume", { volume: vol });
+    }
+
+    async function refreshStatus() {
+      try {
+        const r = await fetch("/api/tv/status");
+        const j = await r.json();
+        const tvPill = document.getElementById("pill-tv");
+        const avosPill = document.getElementById("pill-avos");
+        if (j.tv && j.tv.reachable) {
+          tvPill.className = "pill ok";
+          tvPill.textContent = `Samsung TV: Online (${j.tv.powerState || "on"})`;
+        } else {
+          tvPill.className = "pill warn";
+          tvPill.textContent = "Samsung TV: Standby / Offline";
+        }
+        if (j.connectedTvs > 0) {
+          avosPill.className = "pill ok";
+          avosPill.textContent = `AVOS TV: Verbunden (${j.connectedTvs})`;
+        } else {
+          avosPill.className = "pill warn";
+          avosPill.textContent = "AVOS TV: Warte auf Verbindung";
+        }
+        const rec = document.getElementById("recent-list");
+        if (Array.isArray(j.recentPlays) && j.recentPlays.length) {
+          rec.innerHTML = "";
+          j.recentPlays.slice(0, 6).forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "recent-item";
+            row.innerHTML = `<span>${p.time} · ${p.title}</span>`;
+            const b = document.createElement("button");
+            b.textContent = "▶";
+            b.style.padding = "5px 10px";
+            b.onclick = () => playYouTubeOnTv({ videoId: p.videoId, url: p.watchUrl, title: p.title });
+            row.appendChild(b);
+            rec.appendChild(row);
+          });
+        }
+      } catch {}
+    }
+
+    document.getElementById("yt-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleInputAction();
+    });
+
+    async function loadWallpaperConfig() {
+      try {
+        const r = await fetch("/api/wallpaper/config");
+        const j = await r.json();
+        document.getElementById("wp-folder").value = j.folder || "";
+        document.getElementById("wp-interval").value = j.intervalSec || 10;
+        document.getElementById("wp-int-val").textContent = (j.intervalSec || 10) + "s";
+        document.getElementById("wp-folder-info").textContent =
+          `Aktiver Ordner: ${j.effectiveDir} · Gefunden: ${j.photosCount} Bilder, ${j.videosCount} Videos`;
+      } catch {}
+    }
+
+    async function saveWallpaperFolder() {
+      const folder = document.getElementById("wp-folder").value.trim();
+      const intervalSec = parseInt(document.getElementById("wp-interval").value, 10) || 10;
+      setLog(`Speichere Wallpaper-Ordner (${folder || "Standard C:\\Users\\lokik\\Pictures"}) …`);
+      try {
+        const r = await fetch("/api/wallpaper/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder, intervalSec })
+        });
+        const j = await r.json();
+        if (!j.ok) {
+          setLog("Fehler: " + (j.error || "Ordner ungültig"));
+          return;
+        }
+        document.getElementById("wp-folder-info").textContent =
+          `Aktiver Ordner: ${j.effectiveDir} · Gefunden: ${j.photosCount} Bilder, ${j.videosCount} Videos (Intervall ${j.intervalSec}s)`;
+        setLog(`Wallpaper-Ordner gespeichert! ${j.photosCount} Bilder & ${j.videosCount} Videos sofort auf dem TV verfügbar.`);
+      } catch (e) {
+        setLog("Fehler: " + e.message);
+      }
+    }
+
+    async function loadRetroLibrary() {
+      try {
+        const r = await fetch("/api/retro/roms");
+        const j = await r.json();
+        const cfg = await fetch("/api/retro/config").then((x) => x.json());
+        document.getElementById("retro-folder").value = cfg.folder || "";
+        document.getElementById("retro-folder-info").textContent =
+          `Aktiver ROM-Ordner: ${j.effectiveDir} · ${j.roms.length} ROMs erkannt (${j.cores.length} Konsolen-Cores bereit)`;
+        const box = document.getElementById("retro-rom-list");
+        box.innerHTML = "";
+        (j.roms || []).slice(0, 8).forEach((rom) => {
+          const row = document.createElement("div");
+          row.className = "recent-item";
+          row.innerHTML = `<span>🎮 [${rom.core.toUpperCase()}] ${rom.title} (${rom.sizeKB} KB)</span>`;
+          const b = document.createElement("button");
+          b.textContent = "▶ TV";
+          b.style.padding = "5px 10px";
+          b.onclick = () => sendCmd("play-rom", { stream: rom.launchUrl, name: rom.title + " (" + rom.core.toUpperCase() + ")" });
+          row.appendChild(b);
+          box.appendChild(row);
+        });
+      } catch {}
+    }
+
+    async function saveRetroFolder() {
+      const folder = document.getElementById("retro-folder").value.trim();
+      setLog(`Speichere ROM-Ordner (${folder || "Standard"}) …`);
+      try {
+        const r = await fetch("/api/retro/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder })
+        });
+        const j = await r.json();
+        if (!j.ok) { setLog("Fehler: " + (j.error || "Ordner ungültig")); return; }
+        setLog(`ROM-Ordner gespeichert (${j.effectiveDir}) · ${j.romsCount} ROMs gefunden.`);
+        loadRetroLibrary();
+      } catch (e) { setLog("Fehler: " + e.message); }
+    }
+
+    async function addInputToQueue() {
+      const val = document.getElementById("yt-input").value.trim();
+      if (!val) return;
+      const r = await fetch("/api/tv/queue", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: val, title: val, mode: currentMode })
+      });
+      const j = await r.json();
+      setLog(j.ok ? `Zur Warteschlange hinzugefügt (${j.queue.length} Videos).` : (j.error || "Ungültige YouTube-URL."));
+      renderQueue(j.queue || []);
+    }
+
+    async function loadQueue() {
+      try {
+        const j = await fetch("/api/tv/queue").then((r) => r.json());
+        renderQueue(j.queue || []);
+      } catch {}
+    }
+
+    function renderQueue(q) {
+      const el = document.getElementById("queue-list");
+      if (!q.length) { el.innerHTML = '<div style="font-size:13px;color:var(--muted);">Warteschlange ist leer.</div>'; return; }
+      el.innerHTML = "";
+      q.forEach((it, idx) => {
+        const row = document.createElement("div");
+        row.className = "recent-item";
+        row.innerHTML = `<span>#${idx + 1} · ${it.title}</span><span style="color:var(--muted);font-size:12px;">${it.mode}</span>`;
+        el.appendChild(row);
+      });
+    }
+
+    async function playNextQueue() {
+      const j = await fetch("/api/tv/queue", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "next", mode: currentMode })
+      }).then((r) => r.json());
+      setLog(j.played ? `Spiele aus Queue: ${j.played.title}` : (j.note || "Warteschlange leer."));
+      renderQueue(j.queue || []);
+    }
+
+    async function clearQueue() {
+      const j = await fetch("/api/tv/queue", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "clear" })
+      }).then((r) => r.json());
+      renderQueue(j.queue || []);
+      setLog("Warteschlange geleert.");
+    }
+
+    async function loadFavorites() {
+      try {
+        const j = await fetch("/api/favorites").then((r) => r.json());
+        renderFavorites(j.favorites || []);
+      } catch {}
+    }
+
+    function renderFavorites(list) {
+      const el = document.getElementById("fav-list");
+      el.innerHTML = "";
+      list.forEach((f) => {
+        const row = document.createElement("div");
+        row.className = "recent-item";
+        row.innerHTML = `<span>★ [${f.tag}] ${f.title}</span>`;
+        const del = document.createElement("button");
+        del.textContent = "✕";
+        del.style.padding = "4px 9px";
+        del.onclick = () => deleteFavorite(f.id);
+        row.appendChild(del);
+        el.appendChild(row);
+      });
+    }
+
+    async function addFavorite() {
+      const title = document.getElementById("fav-title").value.trim();
+      const target = document.getElementById("fav-target").value.trim();
+      const type = document.getElementById("fav-type").value;
+      if (!title || !target) { setLog("Bitte Name und Ziel für den Favoriten eingeben."); return; }
+      const j = await fetch("/api/favorites", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, target, type })
+      }).then((r) => r.json());
+      if (j.ok) {
+        document.getElementById("fav-title").value = "";
+        document.getElementById("fav-target").value = "";
+        renderFavorites(j.favorites || []);
+        setLog(`Favorit „${title}“ gespeichert & sofort an AVOS TV synchronisiert!`);
+      }
+    }
+
+    async function deleteFavorite(id) {
+      const j = await fetch("/api/favorites", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id })
+      }).then((r) => r.json());
+      renderFavorites(j.favorites || []);
+    }
+
+    async function loadPcMediaForRemote() {
+      try {
+        const [vr, mr] = await Promise.all([
+          fetch("/api/videos").then((r) => r.json()).catch(() => ({ videos: [] })),
+          fetch("/api/music").then((r) => r.json()).catch(() => ({ tracks: [] }))
+        ]);
+        const box = document.getElementById("pc-media-list");
+        const items = [];
+        (vr.videos || []).slice(0, 6).forEach((v) => items.push({ kind: "video", title: v.name, meta: v.sizeMB + " MB", url: v.streamUrl }));
+        (mr.tracks || []).slice(0, 4).forEach((t) => items.push({ kind: "music", title: t.name, meta: t.sizeMB + " MB", url: t.streamUrl }));
+        if (!items.length) {
+          box.innerHTML = '<div style="font-size:13px;color:var(--muted);">Keine Videos/Musik im aktiven Ordner gefunden – ändere oben den Medien-Ordnerpfad!</div>';
+          return;
+        }
+        box.innerHTML = "";
+        items.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "recent-item";
+          row.innerHTML = `<span>${it.kind === "video" ? "🎬" : "🎵"} ${it.title} (${it.meta})</span>`;
+          const b = document.createElement("button");
+          b.textContent = "▶ TV";
+          b.style.padding = "5px 10px";
+          b.onclick = () => sendCmd(it.kind === "video" ? "play-video" : "radio", { stream: it.url, name: it.title });
+          row.appendChild(b);
+          box.appendChild(row);
+        });
+      } catch {}
+    }
+
+    async function loadRssAndDb() {
+      try {
+        const [fRes, dbRes] = await Promise.all([
+          fetch("/api/rss/feeds").then((r) => r.json()),
+          fetch("/api/db/stats").then((r) => r.json())
+        ]);
+        document.getElementById("db-info").textContent =
+          `SQLite (${dbRes.dbFile}, ${dbRes.sizeKB} KB) · ${dbRes.feeds} RSS-Feeds · ${dbRes.resumes} Weiterschauen-Punkte · ${dbRes.history} Verlauf-Einträge`;
+        const box = document.getElementById("rss-feed-list");
+        box.innerHTML = "";
+        (fRes.feeds || []).forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "recent-item";
+          row.innerHTML = `<span>📰 [${f.category}] ${f.name}</span>`;
+          const del = document.createElement("button");
+          del.textContent = "✕";
+          del.style.padding = "4px 9px";
+          del.onclick = () => deleteRssFeed(f.id);
+          row.appendChild(del);
+          box.appendChild(row);
+        });
+      } catch {}
+    }
+
+    async function addRssFeed() {
+      const name = document.getElementById("rss-name").value.trim();
+      const url = document.getElementById("rss-url").value.trim();
+      const category = document.getElementById("rss-cat").value;
+      if (!name || !url) { setLog("Bitte Name und RSS-URL eingeben."); return; }
+      const j = await fetch("/api/rss/feeds", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, url, category })
+      }).then((r) => r.json());
+      if (j.ok) {
+        document.getElementById("rss-name").value = "";
+        document.getElementById("rss-url").value = "";
+        setLog(`RSS-Feed „${name}“ in SQLite gespeichert & an AVOS TV gesendet!`);
+        loadRssAndDb();
+      } else {
+        setLog("Fehler: " + (j.error || "Ungültige URL"));
+      }
+    }
+
+    async function deleteRssFeed(id) {
+      await fetch("/api/rss/feeds", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id })
+      });
+      loadRssAndDb();
+    }
+
+    async function saveBackup() {
+      const j = await fetch("/api/backup/save", { method: "POST", body: "{}" }).then((r) => r.json());
+      setLog(j.ok ? `Backup erstellt: ${j.file} (${j.bytes} Bytes) in backups/` : "Backup fehlgeschlagen.");
+    }
+
+    setMode(currentMode);
+    refreshStatus();
+    loadWallpaperConfig();
+    loadRetroLibrary();
+    loadQueue();
+    loadFavorites();
+    loadPcMediaForRemote();
+    loadRssAndDb();
+    setInterval(refreshStatus, 5000);
+  </script>
+</body>
+</html>

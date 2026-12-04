@@ -1,0 +1,17 @@
+{
+  "name": "avos-tv",
+  "version": "2.3.4",
+  "description": "AVOS V3.2 Minimal Dark TV Suite — Native YouTube/TizenTube, AVOS REST APIs & WebSockets, Live TV, Polskie Kino, Webradio & DE/PL/EN",
+  "packageType": "app",
+  "appName": "AVOS TV",
+  "appPath": "index.html",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop"
+  ]
+}

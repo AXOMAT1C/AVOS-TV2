@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AVOS DLNA DirectStream — PC &amp; Samsung TV</title>
+  <style>
+    :root { --bg:#050506; --panel:#101012; --border:#45464B; --soft:#26272C; --text:#F5F7FA; --muted:#9EA3AD; --cyan:#00D6EF; --ok:#4ADE80; --err:#FB7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:32px; background:var(--bg); color:var(--text); font-family:"Segoe UI",Arial,sans-serif; max-width:860px; margin:0 auto; }
+    h1 { font-size:24px; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:14px; margin-bottom:22px; }
+    .rule { height:2px; background:linear-gradient(90deg,#00D6EF,#159DFF,#827FF2,#BD40E9); opacity:.75; margin-bottom:24px; }
+    .card { background:var(--panel); border:1px solid var(--soft); border-radius:16px; padding:22px; margin-bottom:18px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; font-weight:600; letter-spacing:.04em; }
+    input[type="text"] { width:100%; padding:13px 16px; border-radius:12px; border:1px solid var(--border); background:#08080A; color:var(--text); font-size:15px; font-family:Consolas,monospace; }
+    input:focus { outline:none; border-color:var(--cyan); }
+    .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button { background:#18191E; color:var(--text); border:1px solid var(--border); border-radius:12px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer; }
+    button.primary { border-color:var(--cyan); background:#132535; }
+    button:hover { background:#22242C; }
+    pre { background:#08080A; border:1px solid var(--soft); border-radius:12px; padding:14px; font-family:Consolas,monospace; font-size:13px; color:var(--text); white-space:pre-wrap; min-height:76px; margin:0; }
+    .meta { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>AVOS DLNA DirectStream Hub</h1>
+  <div class="sub">Samsung 6 Series (GU50TU6979UXZG) · Feste IP <code>127.0.0.1</code> · AVOS Host <code>lokal:8095</code></div>
+  <div class="rule"></div>
+
+  <div class="card">
+    <label for="target">VIDEO-DATEI (PFAD) ODER INTERNET-LINK (YOUTUBE / STREAM-URL)</label>
+    <input id="target" type="text" placeholder="z. B. https://www.youtube.com/watch?v=... oder C:\Videos\film.mp4">
+    <div class="row">
+      <button class="primary" onclick="playStream()">▶ Auf Samsung TV abspielen</button>
+      <button onclick="dlnaCmd('pause')">⏸ Pause</button>
+      <button onclick="dlnaCmd('resume')">▶ Weiter</button>
+      <button onclick="dlnaCmd('stop')">⏹ Stopp</button>
+      <button onclick="dlnaCmd('wake')">⚡ TV wecken (WoL)</button>
+      <button onclick="checkStatus()">↻ TV-Status</button>
+    </div>
+    <div class="meta">
+      <span><a href="/remote.html" style="color:#4ADE80;font-weight:600">▶ PC-zu-TV YouTube-Fernbedienung öffnen</a></span>
+      <span>TV-Oberfläche: <a href="/" style="color:#00D6EF">AVOS TV Vorschau öffnen</a></span>
+      <span>GitHub Modul: <code>AXOMAT1C/avos-tv</code></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>STATUS / LOG</label>
+    <pre id="log">Bereit. Füge oben eine Video-Datei oder einen YouTube-Link ein und klicke auf „Auf Samsung TV abspielen“.</pre>
+  </div>
+
+  <script>
+    const logEl = document.getElementById("log");
+    function setLog(txt) { logEl.textContent = txt; }
+
+    async function playStream() {
+      const target = document.getElementById("target").value.trim();
+      if (!target) { setLog("Bitte zuerst einen Dateipfad oder eine Video-URL eingeben."); return; }
+      setLog("Starte DLNA-Stream auf 127.0.0.1 …");
+      try {
+        const r = await fetch("/api/dlna/play", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target })
+        });
+        const j = await r.json();
+        setLog(JSON.stringify(j, null, 2));
+      } catch (e) { setLog("Fehler: " + e.message); }
+    }
+
+    async function dlnaCmd(cmd) {
+      setLog("Sende Befehl '" + cmd + "' an 127.0.0.1 …");
+      try {
+        const r = await fetch("/api/dlna/" + cmd, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const j = await r.json();
+        setLog(JSON.stringify(j, null, 2));
+      } catch (e) { setLog("Fehler: " + e.message); }
+    }
+
+    async function checkStatus() {
+      setLog("Frage TV-Status ab …");
+      try {
+        const r = await fetch("/api/dlna/status");
+        const j = await r.json();
+        setLog(j.stdout || j.stderr || JSON.stringify(j, null, 2));
+      } catch (e) { setLog("Fehler: " + e.message); }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>AVOS TV — 4K UHD Schaltzentrale v2.3.4</title>
+  <!--INLINE_CSS-->
+</head>
+<body>
+  <div class="avos-bg-ambient" aria-hidden="true">
+    <canvas id="bg-wp-canvas" class="bg-wp-canvas" width="960" height="540" hidden></canvas>
+    <div id="bg-wp-photo" class="bg-wp-photo" hidden></div>
+    <div class="avos-orb avos-orb-1"></div>
+    <div class="avos-orb avos-orb-2"></div>
+    <div class="avos-orb avos-orb-3"></div>
+  </div>
+  <div class="avos-shell">
+    <header class="avos-header" role="banner">
+      <div class="brand-block">
+        <svg class="avos-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 320" aria-label="AVOS">
+          <g transform="translate(24 15) scale(0.5937500)">
+            <defs>
+              <linearGradient id="aFront" x1="0%" y1="68%" x2="100%" y2="20%">
+                <stop offset="0" stop-color="#00D6EF"/>
+                <stop offset="0.45" stop-color="#159DFF"/>
+                <stop offset="0.75" stop-color="#7F78EE"/>
+                <stop offset="1" stop-color="#BD40E9"/>
+              </linearGradient>
+              <linearGradient id="aRight" x1="15%" y1="10%" x2="100%" y2="90%">
+                <stop offset="0" stop-color="#B7D0FF"/>
+                <stop offset="0.38" stop-color="#827FF2"/>
+                <stop offset="1" stop-color="#A63ADE"/>
+              </linearGradient>
+              <linearGradient id="aCross" x1="5%" y1="85%" x2="100%" y2="10%">
+                <stop offset="0" stop-color="#2334CA"/>
+                <stop offset="0.45" stop-color="#6C74EC"/>
+                <stop offset="0.70" stop-color="#B4A5FA"/>
+                <stop offset="1" stop-color="#E1DBFF"/>
+              </linearGradient>
+            </defs>
+            <path d="M77 422 L196 115 C214 68 231 53 255 53 C270 53 284 62 297 79 L435 422 L365 422 L258 143 Q252 128 246 143 L152 422 Z" fill="url(#aFront)"/>
+            <path d="M255 53 C275 53 294 68 311 103 L435 422 L365 422 L258 143 Q252 128 246 143 L210 240 L196 115 C213 70 231 53 255 53 Z" fill="url(#aRight)" opacity="0.92"/>
+            <path d="M113 422 Q172 415 210 375 C263 320 297 284 351 296 C392 305 416 350 435 422 C397 388 371 351 339 341 C304 329 275 349 235 382 C196 413 154 426 113 422 Z" fill="url(#aCross)"/>
+          </g>
+          <path d="M364 62 V265" stroke="#F5F7FA" stroke-opacity=".33" stroke-width="2"/>
+          <g transform="translate(400 96) scale(1.428571)">
+            <g fill="none" stroke="#F5F7FA" stroke-width="15" stroke-linejoin="bevel" stroke-linecap="square">
+              <path d="M10 85 L60 8 L110 85"/>
+              <path d="M139 8 L186 85 L234 8"/>
+              <path d="M275 8 H346 Q357 8 357 20 V73 Q357 85 345 85 H276 Q264 85 264 73 V20 Q264 8 275 8 Z"/>
+              <path d="M473 8 H402 Q389 8 389 20 V36 Q389 45 403 45 H459 Q475 45 475 57 V72 Q475 85 461 85 H387"/>
+            </g>
+          </g>
+        </svg>
+        <span id="version-pill" class="badge-pill">v2.3.4</span>
+        <span id="pip-pill" class="badge-pill pip-active" hidden>⧉ PiP</span>
+        <span id="sleep-pill" class="badge-pill sleep-active" hidden>⏱ --m</span>
+      </div>
+
+      <nav class="avos-nav" role="tablist" aria-label="Navigation">
+        <button class="nav-tab focusable active" data-row="0" data-col="0" data-tab="overview" data-i18n="nav_overview" role="tab">Überblick</button>
+        <button class="nav-tab focusable" data-row="0" data-col="1" data-tab="youtube" data-i18n="nav_youtube" role="tab">YouTube</button>
+        <button class="nav-tab focusable" data-row="0" data-col="2" data-tab="media" data-i18n="nav_media" role="tab">TV &amp; Radio</button>
+        <button class="nav-tab focusable" data-row="0" data-col="3" data-tab="plkino" data-i18n="nav_plkino" role="tab">Polskie Kino</button>
+        <button class="nav-tab focusable" data-row="0" data-col="4" data-tab="pcnews" data-i18n="nav_pcnews" role="tab">PC &amp; News</button>
+        <button class="nav-tab focusable" data-row="0" data-col="5" data-tab="apis" data-i18n="nav_apis" role="tab">APIs &amp; WS</button>
+        <button class="nav-tab focusable" data-row="0" data-col="6" data-tab="system" data-i18n="nav_system" role="tab">System</button>
+        <button id="lang-toggle" class="nav-tab lang-btn focusable" data-row="0" data-col="7" data-action="cycle-lang">DE</button>
+        <button id="night-toggle" class="nav-tab lang-btn focusable" data-row="0" data-col="8" data-action="toggle-night">☾</button>
+        <button id="favs-toggle" class="nav-tab lang-btn focusable" data-row="0" data-col="9" data-action="open-favs">★</button>
+      </nav>
+
+      <div class="clock-block">
+        <div id="clock-time" class="clock-time"><span id="clock-main">--:--:--</span><span id="clock-ms" class="clock-ms">.---</span></div>
+        <div id="clock-date" class="clock-date">---</div>
+      </div>
+    </header>
+
+    <div class="accent-rule" aria-hidden="true"></div>
+
+    <main id="main-content" class="avos-main" role="main">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active" aria-label="Overview">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_weather">LIVE-WETTER</div>
+            <div id="weather-now" class="kpi-value">-- °C</div>
+            <div id="weather-sub" class="kpi-sub"><span class="dot info"></span>Lade Wetter…</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_host">AVOS HOST PC</div>
+            <div id="host-status-val" class="kpi-value mono">lokal</div>
+            <div id="host-status-sub" class="kpi-sub"><span class="dot info"></span><span data-i18n="checking">Prüfe Verbindung…</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_ip">FESTE TV-IP</div>
+            <div class="kpi-value mono">127.0.0.1</div>
+            <div class="kpi-sub"><span class="dot ok"></span><span data-i18n="kpi_ip_sub">FRITZ!Box Priorisierung aktiv</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_radio">WEBRADIO</div>
+            <div id="radio-kpi-val" class="kpi-value" data-i18n="radio_idle">Bereit</div>
+            <div id="radio-kpi-sub" class="kpi-sub"><span class="dot ok"></span>RMF FM · DLF · Lofi</div>
+          </div>
+        </div>
+
+        <h2 class="section-title" data-i18n="sec_quick">Schnellzugriff</h2>
+        <div class="tile-grid">
+          <button class="tile focusable" data-row="1" data-col="0" data-action="switch-tab" data-target="youtube">
+            <div class="tile-head">
+              <span class="tile-tag">YOUTUBE · TIZENTUBE</span>
+              <span class="status-chip ok"><span class="dot ok"></span>Nativ</span>
+            </div>
+            <div class="tile-title" data-i18n="tile_yt_native_t">YouTube direkt in AVOS</div>
+            <div class="tile-desc" data-i18n="tile_yt_native_d">Videos direkt in AVOS suchen &amp; im Vollbild abspielen oder TizenTube werbefrei starten.</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="1" data-action="play-embed" data-embed="https://www.youtube.com/embed/live_stream?channel=UCc282c_TN8xIba_Z6GaDnQw&autoplay=1&rel=0" data-title="TV Republika — LIVE">
+            <div class="tile-head">
+              <span class="tile-tag">PL · LIVE STREAM</span>
+              <span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_full">Vollbild</span></span>
+            </div>
+            <div class="tile-title">TV Republika LIVE</div>
+            <div class="tile-desc" data-i18n="tile_rep_desc">Startet den offiziellen TV Republika Livestream direkt im Vollbild-Player (Zurück = Beenden).</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="2" data-action="switch-tab" data-target="plkino">
+            <div class="tile-head">
+              <span class="tile-tag" data-i18n="tag_plkino">FILME · PL</span>
+              <span class="status-chip info"><span class="dot info"></span>Legal · VOD</span>
+            </div>
+            <div class="tile-title" data-i18n="tile_plkino_title">Polskie Kino &amp; Mediatheken</div>
+            <div class="tile-desc" data-i18n="tile_plkino_desc">35mm.online, Ninateka, TVP VOD, Player.pl, Polsat Box Go und Megogo PL.</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="0" data-action="switch-tab" data-target="media">
+            <div class="tile-head">
+              <span class="tile-tag">TV · WEBRADIO</span>
+              <span class="status-chip info"><span class="dot info"></span>DE / PL / EN</span>
+            </div>
+            <div class="tile-title" data-i18n="tile_media_title">Live-TV, Mediatheken &amp; Radio</div>
+            <div class="tile-desc" data-i18n="tile_media_desc">TV Republika, ARD, ZDF, RMF FM, Deutschlandfunk &amp; Lofi Webradio.</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="1" data-action="switch-tab" data-target="pcnews">
+            <div class="tile-head">
+              <span class="tile-tag">PC · NEWS · LAN</span>
+              <span class="status-chip ok"><span class="dot ok"></span>Live</span>
+            </div>
+            <div class="tile-title" data-i18n="tile_pcnews_title">PC-Videos, Monitor &amp; News</div>
+            <div class="tile-desc" data-i18n="tile_pcnews_desc">Tagesschau &amp; RMF24 Schlagzeilen, lokale PC-Videos und PC-Auslastung.</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="2" data-action="switch-tab" data-target="apis">
+            <div class="tile-head">
+              <span class="tile-tag">REST · WS · SSE</span>
+              <span class="status-chip ok"><span class="dot ok"></span>AVOS Core</span>
+            </div>
+            <div class="tile-title" data-i18n="tile_apis_title">AVOS REST-APIs &amp; WebSockets</div>
+            <div class="tile-desc" data-i18n="tile_apis_desc">Eigener Live-Reiter für alle AVOS Panel REST-APIs, OSINT-Endpunkte, SSE &amp; WebSockets.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: NATIVE YOUTUBE & TIZENTUBE -->
+      <section id="tab-youtube" class="tab-panel" aria-label="YouTube">
+        <div class="yt-bar">
+          <button class="btn-primary focusable" data-row="1" data-col="0" data-action="open-yt-search" data-i18n="yt_btn_search">🔍 YouTube suchen</button>
+          <button class="btn-primary focusable" data-row="1" data-col="1" data-action="launch-tizentube" data-i18n="yt_btn_tt">▶ TizenTube (werbefrei)</button>
+          <button id="yt-pip-toggle" class="btn-secondary focusable" data-row="1" data-col="2" data-action="toggle-yt-pip">⧉ PiP-Start: AUS</button>
+          <button class="btn-secondary focusable" data-row="1" data-col="3" data-action="yt-preset" data-query="4k hdr nature documentary">4K Natur</button>
+          <button class="btn-secondary focusable" data-row="1" data-col="4" data-action="yt-preset" data-query="lofi hip hop live">Lofi</button>
+          <button class="btn-secondary focusable" data-row="1" data-col="5" data-action="yt-preset" data-query="telewizja republika na zywo">Republika / PL</button>
+        </div>
+        <div id="yt-status" class="detail-text mono" style="margin-bottom:10px;font-size:14px;">Lade YouTube-Videos direkt in AVOS…</div>
+        <div id="yt-grid" class="yt-grid"></div>
+      </section>
+
+      <!-- TAB 3: TV & RADIO -->
+      <section id="tab-media" class="tab-panel" aria-label="TV and Radio">
+        <h2 class="section-title" data-i18n="sec_media">Live-TV (Vollbild), Mediatheken &amp; Webradio</h2>
+        <div class="tile-grid">
+          <button class="tile focusable" data-row="1" data-col="0" data-action="play-embed" data-embed="https://www.youtube.com/embed/live_stream?channel=UCc282c_TN8xIba_Z6GaDnQw&autoplay=1&rel=0" data-title="TV Republika — LIVE">
+            <div class="tile-head"><span class="tile-tag">PL · LIVE STREAM</span><span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_full">Vollbild</span></span></div>
+            <div class="tile-title">TV Republika LIVE</div>
+            <div class="tile-desc" data-i18n="tile_rep_desc">Startet den offiziellen TV Republika Livestream direkt im Vollbild-Player.</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="1" data-action="open-url" data-url="https://www.ardmediathek.de">
+            <div class="tile-head"><span class="tile-tag">DE · MEDIATHEK</span><span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_free">Frei</span></span></div>
+            <div class="tile-title">ARD Mediathek</div>
+            <div class="tile-desc" data-i18n="m_ard_desc">Live-TV, Filme und Dokumentationen der ARD.</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="2" data-action="open-url" data-url="https://www.zdf.de">
+            <div class="tile-head"><span class="tile-tag">DE · MEDIATHEK</span><span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_free">Frei</span></span></div>
+            <div class="tile-title">ZDF / ARTE</div>
+            <div class="tile-desc" data-i18n="m_zdf_desc">ZDF Live-Streams, Nachrichten, Serien und Filme.</div>
+          </button>
+
+          <button id="radio-rmf" class="tile focusable" data-row="2" data-col="0" data-action="toggle-radio" data-stream="https://rs9-krk2.rmfstream.pl/rmf_fm" data-name="RMF FM (Polen)">
+            <div class="tile-head"><span class="tile-tag">WEBRADIO · PL</span><span class="status-chip info"><span class="dot info"></span>Live Audio</span></div>
+            <div class="tile-title">RMF FM</div>
+            <div class="tile-desc" data-i18n="r_rmf_desc">Polens meistgehörtes Radio – mit OK direkt starten oder pausieren.</div>
+          </button>
+
+          <button id="radio-dlf" class="tile focusable" data-row="2" data-col="1" data-action="toggle-radio" data-stream="https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3" data-name="Deutschlandfunk">
+            <div class="tile-head"><span class="tile-tag">WEBRADIO · DE</span><span class="status-chip info"><span class="dot info"></span>Live Audio</span></div>
+            <div class="tile-title">Deutschlandfunk</div>
+            <div class="tile-desc" data-i18n="r_dlf_desc">Nachrichten, Kultur &amp; Hintergrund live direkt im AVOS-Player.</div>
+          </button>
+
+          <button id="radio-lofi" class="tile focusable" data-row="2" data-col="2" data-action="toggle-radio" data-stream="https://ice1.somafm.com/groovesalad-128-mp3" data-name="SomaFM Groove Salad">
+            <div class="tile-head"><span class="tile-tag">WEBRADIO · AMBIENT</span><span class="status-chip info"><span class="dot info"></span>Chill / Lofi</span></div>
+            <div class="tile-title">SomaFM Ambient</div>
+            <div class="tile-desc" data-i18n="r_lofi_desc">Entspannte Ambient- &amp; Downtempo-Beats ohne Werbung.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: POLSKIE KINO -->
+      <section id="tab-plkino" class="tab-panel" aria-label="Polskie Kino">
+        <h2 class="section-title" data-i18n="sec_plkino">Polskie Kino &amp; Polnische Film-Mediatheken (Offiziell &amp; Legal)</h2>
+        <div class="tile-grid">
+          <button class="tile focusable" data-row="1" data-col="0" data-action="open-url" data-url="https://35mm.online">
+            <div class="tile-head"><span class="tile-tag" data-i18n="tag_free_arch">KOSTENLOS · ARCHIV</span><span class="status-chip ok"><span class="dot ok"></span>HD</span></div>
+            <div class="tile-title">35mm.online</div>
+            <div class="tile-desc" data-i18n="pk_35mm">Offizielles polnisches Filmarchiv (WFDiF): hunderte restaurierte polnische Filme kostenlos.</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="1" data-action="open-url" data-url="https://ninateka.pl">
+            <div class="tile-head"><span class="tile-tag" data-i18n="tag_free_fina">KOSTENLOS · FINA</span><span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_free">Frei</span></span></div>
+            <div class="tile-title">Ninateka.pl</div>
+            <div class="tile-desc" data-i18n="pk_nina">Offizielle kostenlose polnische Mediathek für Filme, Dokus &amp; Kultur (FINA).</div>
+          </button>
+
+          <button class="tile focusable" data-row="1" data-col="2" data-action="open-url" data-url="https://vod.tvp.pl">
+            <div class="tile-head"><span class="tile-tag">VOD · PL</span><span class="status-chip info"><span class="dot info"></span>TVP</span></div>
+            <div class="tile-title">TVP VOD</div>
+            <div class="tile-desc" data-i18n="pk_tvp">Polnische Filme, Serien und Produktionen des öffentlich-rechtlichen TVP.</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="0" data-action="open-url" data-url="https://player.pl">
+            <div class="tile-head"><span class="tile-tag">VOD · PL</span><span class="status-chip info"><span class="dot info"></span>TVN</span></div>
+            <div class="tile-title">Player.pl</div>
+            <div class="tile-desc" data-i18n="pk_player">Große polnische Film- und Serien-Mediathek (TVN / Discovery).</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="1" data-action="open-url" data-url="https://polsatboxgo.pl">
+            <div class="tile-head"><span class="tile-tag">VOD · PL</span><span class="status-chip info"><span class="dot info"></span>Polsat</span></div>
+            <div class="tile-title">Polsat Box Go</div>
+            <div class="tile-desc" data-i18n="pk_polsat">Polnische Spielfilme, Serien-Mediathek und Live-Kanäle.</div>
+          </button>
+
+          <button class="tile focusable" data-row="2" data-col="2" data-action="open-url" data-url="https://megogo.net/pl">
+            <div class="tile-head"><span class="tile-tag">VOD · EU / DE</span><span class="status-chip ok"><span class="dot ok"></span><span data-i18n="chip_de_ok">In DE aktiv</span></span></div>
+            <div class="tile-title">Megogo PL</div>
+            <div class="tile-desc" data-i18n="pk_megogo">Polnische Filme, Serien und TV-Pakete – offiziell auch aus Deutschland nutzbar.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 5: PC & NEWS -->
+      <section id="tab-pcnews" class="tab-panel" aria-label="PC and News">
+        <h2 class="section-title" data-i18n="sec_pcnews">Live-Nachrichten (DE &amp; PL), PC-Monitor &amp; Lokale Videos</h2>
+        <div class="detail-grid">
+          <div class="detail-card">
+            <h3 data-i18n="news_title">Chronologischer RSS-Feed (Werbefrei · Ohne Tracking)</h3>
+            <div class="media-mode-row">
+              <button id="rss-all" class="media-mode-btn active focusable" data-row="1" data-col="0" data-action="rss-cat" data-cat="ALL">Alle</button>
+              <button id="rss-de" class="media-mode-btn focusable" data-row="1" data-col="1" data-action="rss-cat" data-cat="DE">DE</button>
+              <button id="rss-pl" class="media-mode-btn focusable" data-row="1" data-col="2" data-action="rss-cat" data-cat="PL">PL</button>
+              <button id="rss-tech" class="media-mode-btn focusable" data-row="1" data-col="3" data-action="rss-cat" data-cat="Tech">Tech</button>
+              <button class="media-mode-btn focusable" data-row="1" data-col="4" data-action="refresh-pcnews">↻</button>
+            </div>
+            <div id="news-list" class="news-list">
+              <div class="news-item"><div class="news-title">Lade chronologische RSS-Meldungen…</div></div>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3 data-i18n="pc_title">AVOS Host PC &amp; Medienbibliothek (lokik)</h3>
+            <dl class="kv-list" style="margin-bottom:10px;">
+              <div><dt>Host / IP</dt><dd class="mono" id="pc-host">lokal</dd></div>
+              <div><dt>RAM / Uptime</dt><dd class="mono" id="pc-stats">--</dd></div>
+            </dl>
+            <div class="media-mode-row">
+              <button id="mm-videos" class="media-mode-btn active focusable" data-row="1" data-col="5" data-action="pc-media-mode" data-mode="videos">🎬 Videos</button>
+              <button id="mm-photos" class="media-mode-btn focusable" data-row="1" data-col="6" data-action="pc-media-mode" data-mode="photos">🖼 Bilder</button>
+              <button id="mm-music" class="media-mode-btn focusable" data-row="1" data-col="7" data-action="pc-media-mode" data-mode="music">🎵 Musik</button>
+              <button class="media-mode-btn focusable" data-row="1" data-col="8" data-action="open-wallpaper" data-scene="aurora">🌌 Wallpaper</button>
+              <button class="media-mode-btn focusable" data-row="1" data-col="9" data-action="open-retro">🎮 Retro</button>
+            </div>
+            <div id="video-list" class="video-list">
+              <div class="news-item"><div class="news-title" data-i18n="vid_loading">Suche lokale PC-Medien…</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: DEDICATED AVOS REST-APIs & WEBSOCKETS -->
+      <section id="tab-apis" class="tab-panel" aria-label="AVOS REST APIs and WebSockets">
+        <h2 class="section-title" data-i18n="sec_apis">AVOS REST-APIs (Port 8333 / 8095) &amp; Live WebSockets / SSE</h2>
+        <div class="detail-grid">
+          <div class="detail-card">
+            <h3 id="api-panel-head">AVOS REST-APIs (127.0.0.1:8333)</h3>
+            <div id="api-rest-list" class="api-list">
+              <div class="api-row"><span>Lade AVOS REST-APIs…</span><span class="api-badge lock">WAIT</span></div>
+            </div>
+            <div class="action-row">
+              <button class="btn-primary focusable" data-row="1" data-col="0" data-action="open-osint">🛰 4K OSINT Board</button>
+              <button class="btn-secondary focusable" data-row="1" data-col="1" data-action="refresh-apis" data-i18n="btn_api_refresh">↻ APIs prüfen</button>
+              <button class="btn-secondary focusable" data-row="1" data-col="2" data-action="inspect-api" data-path="/api/site/status">/site/status</button>
+              <button class="btn-secondary focusable" data-row="1" data-col="3" data-action="inspect-api" data-path="/api/osint/satellites/total">/osint</button>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3 data-i18n="ws_head">Live WebSockets &amp; Echtzeit-Streams (SSE)</h3>
+            <div id="ws-list" class="api-list" style="flex:0 0 auto;">
+              <div class="api-row"><span>TizenBrew WS (127.0.0.1:8081)</span><span id="ws-tb-badge" class="api-badge lock">CHECK</span></div>
+              <div class="api-row"><span>AVOS Hub SSE (lokal:8095/api/events)</span><span id="ws-sse-badge" class="api-badge lock">WAIT</span></div>
+              <div class="api-row"><span>AVOS SQLite DB (avos-tv.db · RSS &amp; Resume)</span><span id="db-live-badge" class="api-badge lock">CHECK</span></div>
+              <div class="api-row"><span>AVOS Orchestrator / Voice / Costs SSE</span><span class="api-badge lock">2FA</span></div>
+            </div>
+            <pre id="api-console" class="ws-console">Warte auf Live-Events &amp; REST-Antworten…</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SYSTEM -->
+      <section id="tab-system" class="tab-panel" aria-label="System">
+        <h2 class="section-title" data-i18n="sec_system">System, Sprache, Design, Wetter-Stadt &amp; Update</h2>
+        <div class="detail-grid">
+          <div class="detail-card">
+            <h3 data-i18n="sys_lang_title">Sprache / Język / Language</h3>
+            <div class="action-row">
+              <button class="btn-secondary focusable" data-row="1" data-col="0" data-action="set-lang" data-lang="de">Deutsch (DE)</button>
+              <button class="btn-secondary focusable" data-row="1" data-col="1" data-action="set-lang" data-lang="pl">Polski (PL)</button>
+              <button class="btn-secondary focusable" data-row="1" data-col="2" data-action="set-lang" data-lang="en">English (EN)</button>
+            </div>
+
+            <h3 style="margin-top:16px;" data-i18n="sys_theme_title">AVOS Design &amp; Nachtmodus</h3>
+            <div class="action-row">
+              <button class="btn-secondary focusable" data-row="2" data-col="0" data-action="set-theme" data-theme="default">AVOS Cyan</button>
+              <button class="btn-secondary focusable" data-row="2" data-col="1" data-action="set-theme" data-theme="ice">Ice-Blue</button>
+              <button class="btn-secondary focusable" data-row="2" data-col="2" data-action="set-theme" data-theme="mono">Monochrom</button>
+              <button class="btn-secondary focusable" data-row="2" data-col="3" data-action="toggle-night" data-i18n="btn_night">☾ Nachtmodus</button>
+            </div>
+
+            <h3 style="margin-top:16px;" data-i18n="sys_city_title">Wetter-Standort</h3>
+            <div class="action-row">
+              <button class="btn-secondary focusable" data-row="3" data-col="0" data-action="set-city" data-city="Berlin">Berlin</button>
+              <button class="btn-secondary focusable" data-row="3" data-col="1" data-action="set-city" data-city="München">München</button>
+              <button class="btn-secondary focusable" data-row="3" data-col="2" data-action="set-city" data-city="Hamburg">Hamburg</button>
+              <button class="btn-secondary focusable" data-row="3" data-col="3" data-action="set-city" data-city="Warschau">Warszawa</button>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3 data-i18n="sys_info">Gerät, Update &amp; Steuerung</h3>
+            <dl class="kv-list">
+              <div><dt data-i18n="sys_ui">Oberfläche</dt><dd class="mono">AVOS TV v2.3.4 (Native PiP + 60fps)</dd></div>
+              <div><dt data-i18n="sys_model">TV-Modell</dt><dd class="mono" id="sys-model">GU50TU6979UXZG (Tizen 5.5)</dd></div>
+              <div><dt data-i18n="sys_res">Auflösung</dt><dd class="mono" id="sys-res">--</dd></div>
+              <div><dt>Performance</dt><dd class="mono" id="sys-perf">Boot -- ms · Cache OK</dd></div>
+              <div><dt data-i18n="sys_env">Laufzeit</dt><dd class="mono" id="sys-env">--</dd></div>
+              <div><dt data-i18n="sys_silent">Silent Update</dt><dd class="mono" id="sys-update-status">Aktiv · Keine Störung</dd></div>
+            </dl>
+            <div class="action-row" style="margin-top:12px;">
+              <button id="btn-update-main" class="btn-primary focusable" data-row="4" data-col="0" data-action="check-update" data-i18n="btn_update">↻ Update</button>
+              <button id="silent-auto-btn" class="btn-secondary focusable" data-row="4" data-col="1" data-action="toggle-silent-update">Auto: AN</button>
+              <button id="sleep-btn" class="btn-secondary focusable" data-row="4" data-col="2" data-action="cycle-sleep">⏱ Sleep: Aus</button>
+              <button class="btn-secondary focusable" data-row="4" data-col="3" data-action="open-wallpaper" data-scene="aurora">🌌 Wallpaper</button>
+              <button class="btn-secondary focusable" data-row="4" data-col="4" data-action="open-retro">🎮 Retro</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="avos-footer">
+      <span><span class="dot ok"></span><strong class="mono" style="color:#00D6EF;margin-right:8px;">AVOS TV v2.3.4</strong><span data-i18n="footer_brand">V3.2 Minimal Dark · Verbunden denken. Kontrolliert handeln.</span></span>
+      <span class="mono" id="footer-hint" data-i18n="footer_hint">0: Bild-in-Bild · Rot: Republika · Gelb: YouTube · Blau: Nacht</span>
+    </footer>
+  </div>
+
+  <!-- MODAL / YOUTUBE SEARCH -->
+  <div id="avos-modal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Info</h3>
+      <p id="modal-body"></p>
+      <input id="search-input" class="search-input" type="text" placeholder="YouTube-Suchbegriff eingeben…" hidden>
+      <div class="action-row">
+        <button id="search-go" class="btn-primary focusable" data-action="run-yt-search" hidden data-i18n="btn_search_go">In AVOS suchen</button>
+        <button id="modal-close" class="btn-secondary focusable" data-action="close-modal" data-i18n="modal_close">Schließen (Zurück)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN & PICTURE-IN-PICTURE (PiP) LIVE STREAM / YOUTUBE / VIDEO PLAYER -->
+  <div id="player-overlay" class="player-overlay" hidden>
+    <div class="player-bar">
+      <span class="dot ok"></span>
+      <span id="player-title">Live Stream</span>
+      <button id="pip-toggle-btn" class="pip-btn-mini" data-action="toggle-pip">⧉ PiP (0)</button>
+      <button id="pip-corner-btn" class="pip-btn-mini" data-action="cycle-pip-corner" hidden>↘ Ecke</button>
+      <button id="pip-close-btn" class="pip-btn-mini" data-action="close-pip" hidden>✕</button>
+      <span id="player-hint-txt" class="mono" style="color:#9EA3AD;margin-left:10px;" data-i18n="player_exit_hint">0 = Bild-in-Bild · Zurück = Beenden</span>
+    </div>
+    <iframe id="player-frame" class="player-frame" allow="autoplay; fullscreen; encrypted-media" allowfullscreen hidden></iframe>
+    <video id="player-video" class="player-video" autoplay hidden></video>
+    <div id="player-osd" class="player-osd" hidden>
+      <div class="player-osd-row">
+        <span id="player-osd-state" style="font-weight:700;color:#00D6EF;">▶ WIEDERGABE</span>
+        <span id="player-osd-time" class="mono">00:00 / 00:00</span>
+      </div>
+      <div class="player-prog-bg"><div id="player-prog-fill" class="player-prog-fill"></div></div>
+      <div class="mono" style="font-size:13px;color:#9EA3AD;">OK = Pause/Play · ◄/► = ±15s · ▲/▼ = Nächstes/Vorheriges PC-Video · Zurück = Beenden</div>
+    </div>
+  </div>
+
+  <!-- 4K OSINT LIVE-BOARD & AI STATUS WIDGETS -->
+  <div id="osint-overlay" class="osint-overlay" hidden>
+    <div class="osint-top">
+      <div>
+        <span style="font-size:24px;font-weight:700;">🛰 AVOS 4K OSINT Live-Board &amp; KI-Widgets</span>
+        <span id="osint-meta" class="badge-pill">Live</span>
+      </div>
+      <span class="mono" style="color:#9EA3AD;font-size:15px;">OK = Aktualisieren · Zurück = Beenden</span>
+    </div>
+    <div class="osint-kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">FLÜGE ÜBER BERLIN</div>
+        <div id="osint-kpi-flights" class="kpi-value">--</div>
+        <div id="osint-kpi-flights-src" class="kpi-sub"><span class="dot info"></span>Lade Radar…</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ERDBEBEN GLOBAL (M2.5+)</div>
+        <div id="osint-kpi-quakes" class="kpi-value">--</div>
+        <div id="osint-kpi-quakes-src" class="kpi-sub"><span class="dot info"></span>Lade Seismik…</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ISS LIVE-TELEMETRIE</div>
+        <div id="osint-kpi-iss" class="kpi-value mono">--</div>
+        <div id="osint-kpi-iss-sub" class="kpi-sub"><span class="dot ok"></span>Orbit 420 km</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AVOS PANEL CORE</div>
+        <div id="osint-kpi-panel" class="kpi-value mono">--</div>
+        <div id="osint-kpi-panel-sub" class="kpi-sub"><span class="dot ok"></span>127.0.0.1:8333</div>
+      </div>
+    </div>
+    <div class="osint-body">
+      <div class="osint-radar-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:#9EA3AD;">
+          <span>BERLIN LUFTRAUM-RADAR (51.8°–53.2° N · 12.4°–14.4° E)</span>
+          <span class="mono" style="color:#00D6EF">LIVE VECTOR</span>
+        </div>
+        <canvas id="osint-radar" class="osint-radar-canvas" width="960" height="560"></canvas>
+      </div>
+      <div class="osint-side">
+        <div id="osint-ai-widgets" class="ai-widget-grid"></div>
+        <div id="osint-feed" class="osint-feed">
+          <div class="api-row"><span>Lade Live-Flüge &amp; Erdbeben…</span><span class="api-badge lock">WAIT</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AVOS WALLPAPER ENGINE (LIVE ANIMATED SCENES + 4K PC PHOTOS + VIDEO LOOP) -->
+  <div id="wallpaper-overlay" class="wallpaper-overlay" hidden>
+    <canvas id="wp-canvas" class="wp-canvas" width="1280" height="720"></canvas>
+    <div id="wp-photo-a" class="wp-photo-layer"></div>
+    <div id="wp-photo-b" class="wp-photo-layer"></div>
+    <video id="wp-video" class="wp-video" muted loop playsinline hidden></video>
+    <div id="wp-bar" class="wp-bar">◄/► Szene wählen · OK = Als TV-Hintergrund setzen · ▲/▼ Uhr · Zurück Beenden</div>
+    <div id="wp-hud" class="wp-hud">
+      <div id="wp-hud-time" class="wp-hud-time">--:--</div>
+      <div id="wp-hud-meta" class="wp-hud-meta">--</div>
+      <div id="wp-hud-scene" class="wp-hud-scene">AVOS WALLPAPER ENGINE · AURORA</div>
+    </div>
+  </div>
+
+  <!-- AVOS RETRO GAMING HUB (MULTI-CORE EMULATORJS + AVOS ARCADE) -->
+  <div id="retro-overlay" class="retro-overlay" hidden>
+    <div class="osint-top">
+      <div>
+        <span style="font-size:24px;font-weight:700;">🎮 AVOS Retro Gaming Hub</span>
+        <span id="retro-meta" class="badge-pill">10 WASM Cores + AVOS Arcade</span>
+      </div>
+      <span class="mono" style="color:#9EA3AD;font-size:15px;">Bluetooth-Controller &amp; Fernbedienung · Zurück = Beenden</span>
+    </div>
+    <div class="retro-bar">
+      <button class="btn-primary focusable" data-row="0" data-col="0" data-action="start-arcade" data-game="tetris">🧱 AVOS Tetris</button>
+      <button class="btn-primary focusable" data-row="0" data-col="1" data-action="start-arcade" data-game="snake">🐍 AVOS Snake</button>
+      <button class="btn-primary focusable" data-row="0" data-col="2" data-action="start-arcade" data-game="breakout">🏓 AVOS Breakout</button>
+      <button class="btn-secondary focusable" data-row="0" data-col="3" data-action="refresh-roms">↻ ROMs neu laden</button>
+      <button class="btn-secondary focusable" data-row="0" data-col="4" data-action="close-retro">Schließen</button>
+    </div>
+    <div class="retro-grid">
+      <div class="retro-card">
+        <h3>Integrierte WebAssembly Emulator-Cores</h3>
+        <div id="retro-cores" class="retro-cores"></div>
+        <div id="retro-dir-hint" class="mono" style="margin-top:14px;font-size:13px;color:#9EA3AD;">ROM-Ordner am PC in remote.html festlegbar.</div>
+      </div>
+      <div class="retro-card">
+        <h3 id="retro-roms-head">Deine lokalen ROMs (PC-Ordner)</h3>
+        <div id="retro-rom-list" class="retro-rom-list">
+          <div class="news-item"><div class="news-title">Lade ROM-Bibliothek vom AVOS PC…</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILT-IN AVOS ARCADE (TETRIS, SNAKE, BREAKOUT — TV REMOTE READY!) -->
+  <div id="arcade-overlay" class="arcade-overlay" hidden>
+    <div class="osint-top">
+      <div>
+        <span id="arcade-title" style="font-size:24px;font-weight:700;">🎮 AVOS Arcade</span>
+        <span id="arcade-score" class="badge-pill">Score: 0</span>
+      </div>
+      <span id="arcade-hint" class="mono" style="color:#9EA3AD;font-size:15px;">Pfeile = Steuern · OK = Aktion/Neustart · Zurück = Beenden</span>
+    </div>
+    <div class="arcade-stage">
+      <canvas id="arcade-canvas" class="arcade-canvas" width="760" height="580"></canvas>
+    </div>
+  </div>
+
+  <!-- SYNCHRONIZED FAVORITES DECK (PC <-> TV LIVE) -->
+  <div id="favs-overlay" class="favs-overlay" hidden>
+    <div class="osint-top">
+      <div>
+        <span style="font-size:26px;font-weight:700;">★ AVOS Favoriten &amp; Schnellstart</span>
+        <span id="favs-meta" class="badge-pill">Synchronisiert mit PC (remote.html)</span>
+      </div>
+      <span class="mono" style="color:#9EA3AD;font-size:15px;">OK = Starten · Zurück = Schließen</span>
+    </div>
+    <div id="favs-grid" class="favs-grid"></div>
+  </div>
+
+  <!-- AVOS AMBIENT MODE (manual only) -->
+  <div id="ambient-overlay" class="ambient-overlay" hidden>
+    <div id="ambient-time" class="ambient-time"><span id="ambient-main">--:--:--</span><span id="ambient-ms" class="ambient-ms">.---</span></div>
+    <div id="ambient-date" class="ambient-date">---</div>
+    <div id="ambient-weather" class="ambient-weather">-- °C</div>
+    <div class="ambient-rule"></div>
+    <div class="ambient-hint" data-i18n="ambient_hint">Beliebige Taste zum Beenden</div>
+  </div>
+
+  <audio id="radio-audio" preload="none"></audio>
+  <!--INLINE_JS-->
+</body>
+</html>
